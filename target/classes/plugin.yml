@@ -1,0 +1,28 @@
+name: PlayerInitialization
+version: '1.5.2'
+main: me.RedEagle3.playerInitialization.PlayerInitialization
+api-version: '1.20'
+
+depend: [LuckPerms]
+
+description: Initializes the player to ensure they are an ERAU student.
+author: The ERRSA MC Dev Team
+website: https://campusgroups.erau.edu/errsa/craft/
+
+commands:
+  register:
+    description: Register your Minecraft account to your ERAU email.
+    usage: /register
+    permission: playerinit.register
+  agree:
+    description: Accepts the rules.
+    usage: /agree
+    permission: playerinit.agree
+  disagree:
+    description: Rejects the rules.
+    usage: /disagree
+    permission: playerinit.disagree
+  cancelpolling:
+    description: Cancels all active registration polling tasks
+    usage: /cancelpolling
+    permission: playerinit.cancelpolling
