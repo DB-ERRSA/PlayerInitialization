@@ -1,12 +1,22 @@
-# Player Initialization config
+# ===========================================
+# Player Initialization Configuration  v1.5.4
+# ===========================================
 
+# LuckPerms track name
+track-name: "main"
+
+# Discord link
 discord-link: https://discord.com/invite/XvKYDe3pGX
+
+# SQL Database information
 database:
   host: mysql.apexhosting.gdn
   port: 3306
   name: player_registrations
   user: your_mysql_user
   password: your_mysql_password
+
+# Location players get sent after registering
 spawn-location:
   world: "PlayerInit"
   x: 0

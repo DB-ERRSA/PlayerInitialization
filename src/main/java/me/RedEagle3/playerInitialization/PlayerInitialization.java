@@ -78,7 +78,6 @@ public final class PlayerInitialization extends JavaPlugin implements Listener {
         }
     }
 
-
     public void newPlayerJoin(Player player) {
 
         boolean isPlayerOnBedrock = player.getName().startsWith(".");
@@ -140,14 +139,13 @@ public final class PlayerInitialization extends JavaPlugin implements Listener {
         return new Location(world, x, y, z, yaw, pitch);
     }
 
+    // Promote to "user" rank and unlock their access to the server
     public void playerSuccessfullyRegistered(Player player) {
-        // Promote to user and unlock their access
-        User user = luckPerms.getUserManager().getUser(player.getUniqueId());
 
-        Track track = luckPerms.getTrackManager().getTrack("main"); if (user != null && track != null) {
-            track.promote(user, luckPerms.getContextManager().getStaticContext());
-            luckPerms.getUserManager().saveUser(user);
-        }
+        String track = getConfig().getString("track-name", "main");
+
+        String command = "lp user " + player.getName() + " parent settrack " + track + " user";
+        Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command);
 
         player.setGameMode(GameMode.SURVIVAL);
         Location spawn = new Location(Bukkit.getWorld("world"), 0.5, 0, 0.5);

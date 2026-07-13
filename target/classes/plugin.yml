@@ -1,5 +1,5 @@
 name: PlayerInitialization
-version: '1.5.2'
+version: '1.5.4'
 main: me.RedEagle3.playerInitialization.PlayerInitialization
 api-version: '1.20'
 

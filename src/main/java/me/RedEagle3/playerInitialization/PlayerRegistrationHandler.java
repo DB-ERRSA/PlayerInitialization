@@ -18,7 +18,7 @@ import java.util.regex.Pattern;
 import java.util.HashMap;
 import java.util.Map;
 
-public class PlayerRegistrationHandler implements Listener {
+public class  PlayerRegistrationHandler implements Listener {
 
     private final Set<UUID> waitingForInput = new HashSet<>();
     private final Map<UUID, Integer> pollingTasks = new HashMap<>();
@@ -99,6 +99,11 @@ public class PlayerRegistrationHandler implements Listener {
 
                 waitingForInput.remove(uuid);
                 player.sendMessage("");
+
+                if (input.endsWith("@erau.edu") && !input.endsWith("@my.erau.edu")) {
+                    player.sendMessage(ChatColor.YELLOW + "Please verify your email domain. Students typically use '@my.erau.edu', while '@erau.edu' is for ERAU staff. If you entered the wrong email, reconnect to restart the registration.");
+                }
+
                 player.sendMessage(ChatColor.GREEN + "A registration request has been sent to your email. Please check your inbox to approve or deny the request.");
                 player.sendMessage(ChatColor.GREEN + "Please note the approval request may take up to a few minutes to process.");
 
@@ -151,6 +156,9 @@ public class PlayerRegistrationHandler implements Listener {
             } else if ("DENIED".equalsIgnoreCase(status)) {
                 cancelPolling(uuid);
                 Bukkit.getScheduler().runTask(plugin, () -> handleDenial(player));
+            } else if ("INVALID".equalsIgnoreCase(status)) {
+                cancelPolling(uuid);
+                Bukkit.getScheduler().runTask(plugin, () -> handleInvalid(player));
             }
 
         }, 0L, 100L); // check every 5 seconds (100 ticks)
@@ -168,6 +176,7 @@ public class PlayerRegistrationHandler implements Listener {
 
     private final Set<UUID> alreadyApproved = new HashSet<>();
     private final Set<UUID> alreadyDenied = new HashSet<>();
+    private final Set<UUID> alreadyInvalid = new HashSet<>();
 
     private void handleApproval(Player player) {
         UUID uuid = player.getUniqueId();
@@ -211,6 +220,32 @@ public class PlayerRegistrationHandler implements Listener {
 
         player.sendMessage(ChatColor.RED + "Your registration request was denied.");
         player.sendMessage(ChatColor.YELLOW + "If you believe this was a mistake, you may try again.");
+
+        askForEmail(player);
+    }
+
+    private void handleInvalid(Player player) {
+        UUID uuid = player.getUniqueId();
+
+        // Prevent duplicate invalid logic
+        if (alreadyInvalid.contains(uuid)) {
+            plugin.getLogger().warning("Invalid email already processed for " + player.getName());
+            return;
+        }
+        alreadyInvalid.add(uuid);
+
+        // Double-check DB status (defensive)
+        String status = databaseManager.getRegistrationStatus(uuid.toString());
+        if (!"INVALID".equalsIgnoreCase(status)) {
+            plugin.getLogger().warning("Tried to process INVALID for " + player.getName() + " but DB status = " + status);
+            return;
+        }
+
+        player.sendMessage("");
+        player.sendMessage(ChatColor.RED + "The email address you entered is not associated with a valid Microsoft account.");
+        player.sendMessage(ChatColor.YELLOW + "Please make sure you entered the correct ERAU email address and try again.");
+        player.sendMessage(ChatColor.YELLOW + "If you continue to experience issues, please contact our staff on Discord.");
+        player.sendMessage("");
 
         askForEmail(player);
     }
