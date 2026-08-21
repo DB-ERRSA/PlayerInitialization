@@ -156,7 +156,9 @@ public class  PlayerRegistrationHandler implements Listener {
             } else if ("DENIED".equalsIgnoreCase(status)) {
                 cancelPolling(uuid);
                 Bukkit.getScheduler().runTask(plugin, () -> handleDenial(player));
-            } else if ("INVALID".equalsIgnoreCase(status)) {
+            } else if ("TIMEOUT".equalsIgnoreCase(status)) {
+                Bukkit.getScheduler().runTask(plugin, () -> handleTimeout(player));
+            }  else if ("INVALID".equalsIgnoreCase(status)) {
                 cancelPolling(uuid);
                 Bukkit.getScheduler().runTask(plugin, () -> handleInvalid(player));
             }
@@ -175,8 +177,6 @@ public class  PlayerRegistrationHandler implements Listener {
     }
 
     private final Set<UUID> alreadyApproved = new HashSet<>();
-    private final Set<UUID> alreadyDenied = new HashSet<>();
-    private final Set<UUID> alreadyInvalid = new HashSet<>();
 
     private void handleApproval(Player player) {
         UUID uuid = player.getUniqueId();
@@ -204,13 +204,6 @@ public class  PlayerRegistrationHandler implements Listener {
     private void handleDenial(Player player) {
         UUID uuid = player.getUniqueId();
 
-        // Prevent duplicate denial logic
-        if (alreadyDenied.contains(uuid)) {
-            plugin.getLogger().warning("Denial already processed for " + player.getName());
-            return;
-        }
-        alreadyDenied.add(uuid);
-
         // double-check DB status (defensive)
         String status = databaseManager.getRegistrationStatus(uuid.toString());
         if (!"DENIED".equalsIgnoreCase(status)) {
@@ -224,15 +217,24 @@ public class  PlayerRegistrationHandler implements Listener {
         askForEmail(player);
     }
 
-    private void handleInvalid(Player player) {
+    private void handleTimeout(Player player) {
         UUID uuid = player.getUniqueId();
 
-        // Prevent duplicate invalid logic
-        if (alreadyInvalid.contains(uuid)) {
-            plugin.getLogger().warning("Invalid email already processed for " + player.getName());
+        // double-check DB status (defensive)
+        String status = databaseManager.getRegistrationStatus(uuid.toString());
+        if (!"TIMEOUT".equalsIgnoreCase(status)) {
+            plugin.getLogger().warning("Tried to timeout " + player.getName() + " but DB status = " + status);
             return;
         }
-        alreadyInvalid.add(uuid);
+
+        player.sendMessage(ChatColor.RED + "Your registration request timed out due to inactivity.");
+        player.sendMessage(ChatColor.YELLOW + "If you believe this was a mistake, you may try again.");
+
+        askForEmail(player);
+    }
+
+    private void handleInvalid(Player player) {
+        UUID uuid = player.getUniqueId();
 
         // Double-check DB status (defensive)
         String status = databaseManager.getRegistrationStatus(uuid.toString());
@@ -280,7 +282,6 @@ public class  PlayerRegistrationHandler implements Listener {
 
         pollingTasks.clear();
         alreadyApproved.clear();
-        alreadyDenied.clear();
 
         plugin.getLogger().warning("Cancelled all polling tasks (" + count + " total).");
         return count;
