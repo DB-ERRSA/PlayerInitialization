@@ -157,6 +157,7 @@ public class  PlayerRegistrationHandler implements Listener {
                 cancelPolling(uuid);
                 Bukkit.getScheduler().runTask(plugin, () -> handleDenial(player));
             } else if ("TIMEOUT".equalsIgnoreCase(status)) {
+                cancelPolling(uuid);
                 Bukkit.getScheduler().runTask(plugin, () -> handleTimeout(player));
             }  else if ("INVALID".equalsIgnoreCase(status)) {
                 cancelPolling(uuid);
